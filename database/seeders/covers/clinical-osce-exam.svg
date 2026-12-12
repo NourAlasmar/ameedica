@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0.16"/></linearGradient>
+<radialGradient id="glow" cx="0.78" cy="0.45" r="0.5"><stop offset="0" stop-color="#7c3aed" stop-opacity="0.22"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/></radialGradient>
+<pattern id="dots" width="34" height="34" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#7c3aed" fill-opacity="0.12"/></pattern>
+<linearGradient id="fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c3aed" stop-opacity="0"/><stop offset="0.25" stop-color="#7c3aed" stop-opacity="0.45"/><stop offset="0.75" stop-color="#7c3aed" stop-opacity="0.45"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="1280" height="720" fill="#ffffff"/>
+<rect width="1280" height="720" fill="url(#bg)"/>
+<rect width="1280" height="720" fill="url(#dots)"/>
+<rect width="1280" height="720" fill="url(#glow)"/>
+<circle cx="1005" cy="335" r="250" fill="#ffffff" fill-opacity="0.75"/>
+<circle cx="1005" cy="335" r="250" fill="none" stroke="#7c3aed" stroke-opacity="0.25" stroke-width="2"/>
+<circle cx="1005" cy="335" r="312" fill="none" stroke="#7c3aed" stroke-opacity="0.12" stroke-width="2"/>
+<svg x="805" y="135" opacity="0.9" xmlns="http://www.w3.org/2000/svg" width="400" height="400" fill="#7c3aed" viewBox="0 0 256 256"><path d="M216,160a8,8,0,1,1-8-8A8,8,0,0,1,216,160Zm-4.17,35.79A44.06,44.06,0,0,1,168,236H144a44.05,44.05,0,0,1-44-44V147.85A60,60,0,0,1,44,88V40a4,4,0,0,1,4-4H72a4,4,0,0,1,0,8H52V88a52,52,0,0,0,52.69,52C133,139.63,156,115.93,156,87.17V44H136a4,4,0,0,1,0-8h24a4,4,0,0,1,4,4V87.17c0,32-24.84,58.59-56,60.69V192a36,36,0,0,0,36,36h24a36.05,36.05,0,0,0,35.8-32.25,36,36,0,1,1,8,0ZM236,160a28,28,0,1,0-28,28A28,28,0,0,0,236,160Z"></path></svg>
+<path d="M0 610 h70 l14 -10 l14 10 h20 l10 16 l16 -96 l16 132 l12 -52 h22 l18 -22 l18 22 h26 h70 l14 -10 l14 10 h20 l10 16 l16 -96 l16 132 l12 -52 h22 l18 -22 l18 22 h26 h70 l14 -10 l14 10 h20 l10 16 l16 -96 l16 132 l12 -52 h22 l18 -22 l18 22 h26 h70 l14 -10 l14 10 h20 l10 16 l16 -96 l16 132 l12 -52 h22 l18 -22 l18 22 h26 h70 l14 -10 l14 10 h20 l10 16 l16 -96 l16 132 l12 -52 h22 l18 -22 l18 22 h26" fill="none" stroke="url(#fade)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="90" y="246" width="64" height="6" rx="3" fill="#7c3aed"/>
+<text x="90" y="300" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" font-weight="600" letter-spacing="4" fill="#7c3aed">CLINICAL SKILLS</text>
+<text x="88" y="392" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="80" font-weight="700" fill="#0f172a">OSCE Exam</text>
+<text x="90" y="450" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="500" fill="#64748b">AMEEDICA</text>
+</svg>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AMEEDICA — Live session</title>
+<link rel="icon" href="/favicon.ico">
+<!-- غرفة جلسة Live Course: اجتماع Zoom داخل منصة AMEEDICA (Meeting SDK — Client View) -->
+<link rel="stylesheet" href="https://source.zoom.us/6.10.0/css/bootstrap.css">
+<link rel="stylesheet" href="https://source.zoom.us/6.10.0/css/react-select.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #f6f9fc; font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; }
+  #state { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: #0f1b2d; z-index: 5; }
+  #state p { max-width: 28rem; line-height: 1.7; margin: 12px auto; }
+  /* علامة مائية باسم الطالب فوق الغرفة: متكررة شفافة + متحركة أوضح (لا تمنع النقر) */
+  #wm-tile, #wm-move { position: fixed; pointer-events: none; z-index: 2147483000; user-select: none; }
+  #wm-tile { inset: 0; opacity: .09; background-repeat: repeat; }
+  #wm-move { color: rgba(255,255,255,.55); text-shadow: 0 1px 2px rgba(0,0,0,.6); font: 600 14px system-ui, sans-serif; transition: top 1.2s ease, left 1.2s ease; white-space: nowrap; }
+  #state a { display: inline-block; margin-top: 8px; padding: 10px 20px; border-radius: 12px; background: #2563eb; color: #fff; text-decoration: none; font-weight: 600; }
+  .spin { width: 40px; height: 40px; margin: 0 auto; border: 4px solid #dbe4ef; border-top-color: #2563eb; border-radius: 50%; animation: s 1s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div id="state"><div><div class="spin"></div><p id="msg">Joining your session…</p></div></div>
+
+<script src="https://source.zoom.us/6.10.0/lib/vendor/react.min.js"></script>
+<script src="https://source.zoom.us/6.10.0/lib/vendor/react-dom.min.js"></script>
+<script src="https://source.zoom.us/6.10.0/lib/vendor/redux.min.js"></script>
+<script src="https://source.zoom.us/6.10.0/lib/vendor/redux-thunk.min.js"></script>
+<script src="https://source.zoom.us/6.10.0/lib/vendor/lodash.min.js"></script>
+<script src="https://source.zoom.us/6.10.0/zoom-meeting-6.10.0.min.js"></script>
+<script>
+(async function () {
+  var ar = (localStorage.getItem('lang') || '') === 'ar';
+  var T = ar
+    ? { joining: 'جارٍ الدخول إلى الجلسة…', back: 'العودة إلى Live Course', fail: 'تعذّر الدخول إلى الجلسة.' }
+    : { joining: 'Joining your session…', back: 'Back to Live Course', fail: 'Could not join the session.' };
+  document.documentElement.lang = ar ? 'ar' : 'en';
+  var stateBox = document.getElementById('state');
+  var msg = document.getElementById('msg');
+  msg.textContent = T.joining;
+  var fail = function (text) {
+    stateBox.innerHTML = '<div><p></p><a href="/live"></a></div>';
+    stateBox.querySelector('p').textContent = text || T.fail;
+    stateBox.querySelector('a').textContent = T.back;
+  };
+
+  // ?s= جلسة فردية (Live Course) · ?g= جلسة جماعية لمشتركي الدورة
+  var qs = new URLSearchParams(location.search);
+  var group = !!qs.get('g');
+  var id = qs.get('g') || qs.get('s');
+  if (!/^\d+$/.test(id || '')) return fail();
+  var base = group ? '/api/group-sessions/' : '/api/live/sessions/';
+
+  // جلسة المنصة (Sanctum): رمز CSRF من الكوكي
+  await fetch('/sanctum/csrf-cookie', { credentials: 'same-origin' });
+  var xsrf = decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '');
+  var post = function (url) {
+    return fetch(url, { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json', 'X-XSRF-TOKEN': xsrf, 'Accept-Language': ar ? 'ar' : 'en' } });
+  };
+
+  var res = await post(base + id + '/zoom');
+  if (res.status === 401) { location.href = '/login'; return; }
+  var data = await res.json().catch(function () { return {}; });
+  if (!res.ok) return fail(data.message);
+  document.title = 'AMEEDICA — ' + data.title;
+  if (data.watermark) watermark(data.watermark);
+
+  function watermark(text) {
+    // نمط متكرر مائل يغطي الشاشة (صعب القص) + نص متنقل أوضح كل بضع ثوانٍ
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="160"><text x="10" y="90" transform="rotate(-18 210 80)" fill="#fff" stroke="#000" stroke-width="0.4" font-family="system-ui,sans-serif" font-size="15" font-weight="600">'
+      + text.replace(/[<>&"]/g, '') + '</text></svg>';
+    var tile = document.createElement('div');
+    tile.id = 'wm-tile';
+    tile.style.backgroundImage = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
+    var move = document.createElement('div');
+    move.id = 'wm-move';
+    move.textContent = text;
+    document.body.append(tile, move);
+    var jump = function () {
+      move.style.left = (4 + Math.random() * 55) + 'vw';
+      move.style.top = (8 + Math.random() * 78) + 'vh';
+    };
+    jump();
+    setInterval(jump, 7000);
+    // إن حُذفت العلامة من الصفحة تُعاد فوراً
+    new MutationObserver(function () {
+      if (!document.body.contains(tile)) document.body.append(tile);
+      if (!document.body.contains(move)) document.body.append(move);
+    }).observe(document.body, { childList: true });
+  }
+
+  ZoomMtg.preLoadWasm();
+  ZoomMtg.prepareWebSDK();
+  ZoomMtg.i18n.load(ar ? 'ar-SA' : 'en-US');
+  ZoomMtg.init({
+    leaveUrl: data.leaveUrl || '/live',
+    patchJsMedia: true,
+    disableInvite: true,
+    disableRecord: true,
+    meetingInfo: ['topic', 'host', 'participant'],
+    success: function () {
+      // نُزيل شاشة التحميل فوراً: Zoom يعرض بعدها شاشته (معاينة الكاميرا/الميكروفون، زر Join، أو انتظار المضيف)
+      stateBox.style.display = 'none';
+      ZoomMtg.join({
+        sdkKey: data.sdkKey,
+        signature: data.signature,
+        meetingNumber: data.meetingNumber,
+        passWord: data.password || '',
+        userName: data.userName,
+        userEmail: data.userEmail,
+        zak: data.zak || undefined,
+        success: function () {
+          // نبض الحضور كل دقيقة (يُحسب للطالب صاحب الجلسة فقط)
+          post(base + id + '/presence');
+          setInterval(function () { post(base + id + '/presence'); }, 60000);
+        },
+        error: function (e) { stateBox.style.display = ''; fail((e && (e.errorMessage || e.reason)) || T.fail); },
+      });
+    },
+    error: function (e) { fail((e && (e.errorMessage || e.reason)) || T.fail); },
+  });
+})();
+</script>
+</body>
+</html>

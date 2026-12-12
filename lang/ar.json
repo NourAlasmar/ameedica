@@ -1,0 +1,9 @@
+{
+    "Unauthenticated.": "يجب تسجيل الدخول أولاً.",
+    "Too Many Attempts.": "محاولات كثيرة. حاول بعد قليل.",
+    "This action is unauthorized.": "لا تملك صلاحية تنفيذ هذا الإجراء.",
+    "Invalid signature.": "الرابط غير صالح أو انتهت صلاحيته.",
+    "Not Found": "غير موجود",
+    "Server Error": "خطأ في الخادم",
+    "CSRF token mismatch.": "انتهت الجلسة. أعد تحميل الصفحة."
+}
